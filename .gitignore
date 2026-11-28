@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Local runtime state & secrets
+data/
+ha_bms/data/
+.ha_token
+.env
+*.local.json
+*_last_state.json
+*_cache.json
+entsoe_price_store.json
+baseload_profile.json
+rte_stats.json
+solar_history.json
+easee_price_stats.json
+
+# Legacy pre-app standalone scripts (kept locally only)
+/Card.yaml
+/easee_charging.py
+/energy_management.yaml
+/energy_orchestrator.py
+/forcasts.yaml
+/solarbank_schedule.py
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

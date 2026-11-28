@@ -1,0 +1,228 @@
+name: "Home Energy Manager (HEMS)"
+slug: "ha_bms"
+version: "0.1.0"
+description: "Unified Home Energy Management System coordinating home battery (Anker SOLIX), EV charger (Easee), and solar inverter (Growatt) with dynamic pricing, Solcast forecasts, and departure-aware charging."
+arch:
+  - amd64
+  - aarch64
+  - armv7
+  - i386
+init: false
+startup: application
+boot: auto
+homeassistant_api: true
+hassio_api: true
+ingress: true
+ingress_port: 8099
+panel_icon: "mdi:solar-power-variant"
+panel_title: "Energy Manager"
+ports:
+  8099/tcp: null
+ports_description:
+  8099/tcp: "Optional direct Web UI port (not needed when using Home Assistant Ingress)"
+
+options:
+  general:
+    run_interval_seconds: 300
+    dry_run: true
+    saldering_active: true
+    publish_ha_sensors: true
+    log_level: "info"
+  sensors:
+    grid_import: "sensor.electricity_meter_power_consumption"
+    grid_export: "sensor.electricity_meter_power_production"
+    grid_export_l1: "sensor.electricity_meter_power_production_phase_l1"
+    grid_export_l2: "sensor.electricity_meter_power_production_phase_l2"
+    grid_export_l3: "sensor.electricity_meter_power_production_phase_l3"
+    saldering_entity: "input_boolean.saldering_regeling_active"
+    inverter_power: ""
+    inverter_rate: ""
+    battery_soc: ""
+    battery_capacity: ""
+    battery_power: ""
+    battery_total_charged: ""
+    battery_total_discharged: ""
+    battery_grid_flow: ""
+    battery_power_control: ""
+    battery_usage_mode: ""
+    ev_power: "sensor.emvv5scc_power"
+    ev_status: "sensor.emvv5scc_status"
+    ev_plugged_in: "binary_sensor.tesly_plugged_in"
+    ev_usable_soc: "sensor.tesly_usable_battery_level"
+    ev_battery_soc: "sensor.tesly_battery_level"
+    ev_charge_limit: "sensor.tesly_charge_limit_soc"
+    ev_rated_range: "sensor.tesly_rated_battery_range"
+    ev_phase_mode_entity: "input_select.easee_phase_mode"
+    ev_single_phase_entity: "input_select.easee_single_phase_selection"
+  forecasts:
+    solar_entities:
+      - "sensor.attic_solcast_pv_forecast_forecast_today"
+      - "sensor.attic_solcast_pv_forecast_forecast_tomorrow"
+      - "sensor.attic_solcast_pv_forecast_forecast_day_3"
+      - "sensor.attic_solcast_pv_forecast_forecast_day_4"
+      - "sensor.attic_solcast_pv_forecast_forecast_day_5"
+      - "sensor.attic_solcast_pv_forecast_forecast_day_6"
+      - "sensor.attic_solcast_pv_forecast_forecast_day_7"
+    winter_low_solar_kwh: 8.0
+  prices:
+    buy_price_entity: "sensor.nextenergy_buy_average_electricity_price"
+    sell_price_entity: "sensor.nextenergy_sell_average_electricity_price"
+    nordpool_buy_entity: "sensor.nextenergy_buy_price"
+    nordpool_sell_entity: "sensor.nextenergy_sell_price"
+    nordpool_raw_entity: "sensor.nordpool_kwh_nl_eur_3_10_021"
+    eupp_trend_entity: "sensor.eu_power_prices_raw_data"
+    eupp_api_key: ""
+    eupp_area: "NL"
+    retail_vat_mult: 1.21
+    retail_tax_and_fee_eur: 0.12286
+    saldering_tax_offset_eur: 0.12286
+    nordpool_buy_addon_eur: 0.12286
+    fallback_price_threshold: 0.13
+    deep_trough_percentile: 0.10
+    moderate_percentile: 0.20
+  battery:
+    enabled: true
+    scheduler_enabled_entity: "input_boolean.solarbank_scheduler_enabled"
+    capacity_wh: 7000.0
+    min_soc_pct: 5.0
+    max_soc_pct: 95.0
+    bin_wh: 50.0
+    max_charge_w: 3000.0
+    max_discharge_w: 800.0
+    round_trip_eff_pct: 82.5
+    auto_calc_round_trip_eff: true
+    zonnebonus_on_battery_export: true
+    cycle_cost_per_kwh: 0.015
+    prefer_solar_self_consumption: true
+    live_solar_min_charge_w: 150.0
+    min_margin_now: 0.01
+    min_margin_far: 0.045
+    min_hold_seconds: 240
+    third_party_usage_mode: "third_party"
+  ev_charger:
+    enabled: true
+    smart_charging_enabled_entity: "input_boolean.easee_smart_charging_enabled"
+    charger_id: "EMVV5SCC"
+    car_capacity_kwh: 70.0
+    charging_efficiency: 0.90
+    voltage: 230
+    min_amps: 5
+    max_amps: 16
+    solar_start_amps: 6
+    stop_hysteresis_w: 250
+    min_session_minutes: 10
+    default_phase_mode: "Auto"
+    default_single_phase: "L1"
+    idle_target_soc: 50.0
+    emergency_floor_soc: 8.0
+    moderate_target_soc: 65.0
+    opportunistic_target_soc: 80.0
+    winter_opportunistic_target_soc: 90.0
+    reserve_range_km: 35.0
+    urgent_hours: 1.5
+    negative_sell_buffer_w: 400.0
+    sync_ha_departure_helpers: true
+  inverter:
+    enabled: true
+    max_w: 7000.0
+    min_curtail_pct: 0
+
+schema:
+  general:
+    run_interval_seconds: "int(30,3600)"
+    dry_run: bool
+    saldering_active: bool
+    publish_ha_sensors: bool
+    log_level: "list(debug|info|warning|error)"
+  sensors:
+    grid_import: str
+    grid_export: str
+    grid_export_l1: "str?"
+    grid_export_l2: "str?"
+    grid_export_l3: "str?"
+    saldering_entity: "str?"
+    inverter_power: "str?"
+    inverter_rate: "str?"
+    battery_soc: "str?"
+    battery_capacity: "str?"
+    battery_power: "str?"
+    battery_total_charged: "str?"
+    battery_total_discharged: "str?"
+    battery_grid_flow: "str?"
+    battery_power_control: "str?"
+    battery_usage_mode: "str?"
+    ev_power: "str?"
+    ev_status: "str?"
+    ev_plugged_in: "str?"
+    ev_usable_soc: "str?"
+    ev_battery_soc: "str?"
+    ev_charge_limit: "str?"
+    ev_rated_range: "str?"
+    ev_phase_mode_entity: "str?"
+    ev_single_phase_entity: "str?"
+  forecasts:
+    solar_entities:
+      - str
+    winter_low_solar_kwh: "float(0,100)"
+  prices:
+    buy_price_entity: str
+    sell_price_entity: str
+    nordpool_buy_entity: "str?"
+    nordpool_sell_entity: "str?"
+    nordpool_raw_entity: "str?"
+    eupp_trend_entity: "str?"
+    eupp_api_key: "password?"
+    eupp_area: str
+    retail_vat_mult: "float(0.5,2.0)"
+    retail_tax_and_fee_eur: "float(0,1.0)"
+    saldering_tax_offset_eur: "float(0,1.0)"
+    nordpool_buy_addon_eur: "float(0,1.0)"
+    fallback_price_threshold: "float(-1.0,2.0)"
+    deep_trough_percentile: "float(0.01,0.5)"
+    moderate_percentile: "float(0.05,0.7)"
+  battery:
+    enabled: bool
+    scheduler_enabled_entity: "str?"
+    capacity_wh: "float(500,100000)"
+    min_soc_pct: "float(0,50)"
+    max_soc_pct: "float(50,100)"
+    bin_wh: "float(25,500)"
+    max_charge_w: "float(100,20000)"
+    max_discharge_w: "float(100,20000)"
+    round_trip_eff_pct: "float(50,100)"
+    auto_calc_round_trip_eff: bool
+    zonnebonus_on_battery_export: bool
+    cycle_cost_per_kwh: "float(0,0.5)"
+    prefer_solar_self_consumption: bool
+    live_solar_min_charge_w: "float(0,5000)"
+    min_margin_now: "float(0,0.5)"
+    min_margin_far: "float(0,0.5)"
+    min_hold_seconds: "int(0,1800)"
+    third_party_usage_mode: str
+  ev_charger:
+    enabled: bool
+    smart_charging_enabled_entity: "str?"
+    charger_id: str
+    car_capacity_kwh: "float(10,200)"
+    charging_efficiency: "float(0.5,1.0)"
+    voltage: "int(100,260)"
+    min_amps: "int(4,16)"
+    max_amps: "int(6,32)"
+    solar_start_amps: "int(4,16)"
+    stop_hysteresis_w: "int(0,2000)"
+    min_session_minutes: "int(0,60)"
+    default_phase_mode: "list(Auto|1-Phase|3-Phase)"
+    default_single_phase: "list(L1|L2|L3)"
+    idle_target_soc: "float(0,100)"
+    emergency_floor_soc: "float(0,30)"
+    moderate_target_soc: "float(0,100)"
+    opportunistic_target_soc: "float(0,100)"
+    winter_opportunistic_target_soc: "float(0,100)"
+    reserve_range_km: "float(0,200)"
+    urgent_hours: "float(0.25,12)"
+    negative_sell_buffer_w: "float(0,5000)"
+    sync_ha_departure_helpers: bool
+  inverter:
+    enabled: bool
+    max_w: "float(500,50000)"
+    min_curtail_pct: "int(0,100)"

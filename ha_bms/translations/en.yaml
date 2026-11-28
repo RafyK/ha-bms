@@ -1,0 +1,298 @@
+configuration:
+  general:
+    name: "General"
+    description: "Core scheduler interval, safety dry-run mode, and Home Assistant sensor publishing."
+    run_interval_seconds:
+      name: "Run Interval (seconds)"
+      description: "How often the orchestrator evaluates schedules and updates devices (default 300s / 5 min)."
+    dry_run:
+      name: "Dry-Run Mode"
+      description: "When enabled, computes all schedules and metrics without sending control commands to battery, EV charger, or inverter. Great for initial testing!"
+    saldering_active:
+      name: "Saldering Active (Default)"
+      description: "Fallback net-metering flag used when no Saldering helper entity is set."
+    publish_ha_sensors:
+      name: "Publish Metrics to Home Assistant"
+      description: "Push live orchestrator, Solarbank, Easee, Growatt, and departure sensors to Home Assistant."
+    log_level:
+      name: "Log Level"
+      description: "Verbosity of application logs."
+
+  sensors:
+    name: "Sensors & Entities"
+    description: "Home Assistant entity IDs for P1 meter, inverter, home battery, and EV. Leave blank to auto-discover where supported."
+    grid_import:
+      name: "Grid Import Power Sensor"
+      description: "P1 meter power consumption sensor (W or kW)."
+    grid_export:
+      name: "Grid Export Power Sensor"
+      description: "P1 meter power production/export sensor (W or kW)."
+    grid_export_l1:
+      name: "Grid Export L1 Sensor"
+      description: "Optional phase L1 export sensor used for 1-phase solar EV charging without saldering."
+    grid_export_l2:
+      name: "Grid Export L2 Sensor"
+      description: "Optional phase L2 export sensor."
+    grid_export_l3:
+      name: "Grid Export L3 Sensor"
+      description: "Optional phase L3 export sensor."
+    saldering_entity:
+      name: "Saldering Toggle Entity"
+      description: "Optional input_boolean controlling Dutch net-metering (saldering)."
+    inverter_power:
+      name: "Inverter AC Output Power Sensor"
+      description: "Optional Growatt AC power sensor (leave blank to auto-discover)."
+    inverter_rate:
+      name: "Inverter Active Power Rate Entity"
+      description: "Optional Growatt active power rate number entity (leave blank to auto-discover)."
+    battery_soc:
+      name: "Home Battery SoC Sensor"
+      description: "Optional Solarbank state-of-charge sensor (leave blank to auto-discover)."
+    battery_capacity:
+      name: "Home Battery Capacity Sensor"
+      description: "Optional battery capacity sensor in Wh or kWh (leave blank to auto-discover or fall back to battery.capacity_wh)."
+    battery_power:
+      name: "Home Battery AC Power Sensor"
+      description: "Optional Solarbank AC charging power sensor (leave blank to auto-discover)."
+    battery_total_charged:
+      name: "Home Battery Charged Energy Sensor"
+      description: "Optional AC charged energy sensor (kWh/Wh) used to auto-calculate real round-trip efficiency (leave blank to auto-discover)."
+    battery_total_discharged:
+      name: "Home Battery Discharged Energy Sensor"
+      description: "Optional AC discharged energy sensor (kWh/Wh) used to auto-calculate real round-trip efficiency (leave blank to auto-discover)."
+    battery_grid_flow:
+      name: "Home Battery Grid Flow Select Entity"
+      description: "Optional Solarbank charge/discharge direction select entity (leave blank to auto-discover)."
+    battery_power_control:
+      name: "Home Battery Power Control Number Entity"
+      description: "Optional Solarbank AC power limit number entity (leave blank to auto-discover)."
+    battery_usage_mode:
+      name: "Home Battery Usage Mode Select Entity"
+      description: "Optional Solarbank operating/usage mode select entity (leave blank to auto-discover)."
+    ev_power:
+      name: "EV Charger Power Sensor"
+      description: "Live power sensor of the EV charger (W or kW)."
+    ev_status:
+      name: "EV Charger Status Sensor"
+      description: "Charger state sensor (e.g. charging, awaiting_start, completed)."
+    ev_plugged_in:
+      name: "EV Plugged-In Binary Sensor"
+      description: "Binary sensor indicating whether the car is physically plugged in."
+    ev_usable_soc:
+      name: "EV Usable Battery Level Sensor"
+      description: "Preferred EV usable battery percentage sensor (handles cold-locked winter capacity)."
+    ev_battery_soc:
+      name: "EV Raw Battery Level Sensor"
+      description: "Fallback EV battery percentage sensor."
+    ev_charge_limit:
+      name: "EV Charge Limit Sensor"
+      description: "Car's configured maximum charge limit (%)."
+    ev_rated_range:
+      name: "EV Rated Range Sensor"
+      description: "Car's current rated range in km (used to calculate energy needed per departure)."
+    ev_phase_mode_entity:
+      name: "EV Phase Mode Helper Entity"
+      description: "Optional input_select (Auto / 1-Phase / 3-Phase) synced with the App UI."
+    ev_single_phase_entity:
+      name: "EV Single Phase Helper Entity"
+      description: "Optional input_select (L1 / L2 / L3) synced with the App UI."
+
+  forecasts:
+    name: "Solar Forecasts"
+    description: "Solcast (or compatible) PV forecast entities used for battery DP optimization and EV solar planning."
+    solar_entities:
+      name: "Solar Forecast Entities"
+      description: "List of forecast sensors (e.g. 7 daily Solcast sensors or a combined 7-day sensor)."
+    winter_low_solar_kwh:
+      name: "Winter Low-Solar Threshold (kWh/day)"
+      description: "When the 7-day forecast averages below this value, EV switches to winter trough charging."
+
+  prices:
+    name: "Electricity Prices"
+    description: "Dynamic buy/sell price sensors, Nordpool fallbacks, and 15-day EU Power Prices trend inputs."
+    buy_price_entity:
+      name: "Primary Buy Price Sensor (ENTSO-E / NextEnergy)"
+      description: "Primary hourly/15-min buy price sensor with price list attributes."
+    sell_price_entity:
+      name: "Primary Sell Price Sensor (ENTSO-E / NextEnergy)"
+      description: "Primary hourly/15-min sell price sensor with price list attributes."
+    nordpool_buy_entity:
+      name: "Fallback Buy Price Sensor (Nordpool template)"
+      description: "Secondary buy price sensor used if primary ENTSO-E sensor is unavailable."
+    nordpool_sell_entity:
+      name: "Fallback Sell Price Sensor (Nordpool template)"
+      description: "Secondary sell price sensor used if primary ENTSO-E sensor is unavailable."
+    nordpool_raw_entity:
+      name: "Raw Nordpool Sensor"
+      description: "Raw Nordpool wholesale sensor used if template sensors are unavailable."
+    eupp_trend_entity:
+      name: "EU Power Prices Trend Sensor"
+      description: "Long-range (15-day) price forecast sensor used for multi-day EV departure deferral and trough stats."
+    eupp_api_key:
+      name: "EU Power Prices API Key (Optional)"
+      description: "Optional direct API key for eupowerprices.com (uses HA sensor when empty)."
+    eupp_area:
+      name: "EU Power Prices Bidding Zone"
+      description: "Market area code (e.g. NL, DE-LU, BE)."
+    retail_vat_mult:
+      name: "Retail VAT Multiplier"
+      description: "VAT multiplier applied when calibrating wholesale EUPP prices (e.g. 1.21 for 21%)."
+    retail_tax_and_fee_eur:
+      name: "Retail Tax & Fee Fallback (€/kWh)"
+      description: "Default energy tax + supplier fee added when calibrating wholesale prices."
+    saldering_tax_offset_eur:
+      name: "Saldering Tax Offset (€/kWh)"
+      description: "Annual energy tax offset credited per exported kWh while saldering is active."
+    nordpool_buy_addon_eur:
+      name: "Raw Nordpool Buy Add-on (€/kWh)"
+      description: "Fixed add-on when converting raw Nordpool sensor values to retail buy price."
+    fallback_price_threshold:
+      name: "Minimum Cheap Price Floor (€/kWh)"
+      description: "Floor for the P10/P20 opportunistic EV charging threshold."
+    deep_trough_percentile:
+      name: "Deep Trough Percentile"
+      description: "Bottom percentile of 29-day window triggering deep opportunistic EV charging (default 0.10)."
+    moderate_percentile:
+      name: "Moderate Trough Percentile"
+      description: "Bottom percentile of 29-day window triggering moderate EV charging (default 0.20)."
+
+  battery:
+    name: "Home Battery (Solarbank)"
+    description: "Dynamic programming parameters and hardware limits for the home battery."
+    enabled:
+      name: "Enable Battery Optimizer"
+      description: "Run the battery DP optimizer and control loop."
+    scheduler_enabled_entity:
+      name: "Battery Scheduler Toggle Entity"
+      description: "Optional HA input_boolean to enable/disable battery scheduling."
+    capacity_wh:
+      name: "Fallback Usable Capacity (Wh)"
+      description: "Total usable battery pack capacity in Wh used when no capacity entity is found (default 7000 Wh)."
+    min_soc_pct:
+      name: "Minimum Reserve SoC (%)"
+      description: "Lower reserve SoC floor."
+    max_soc_pct:
+      name: "Maximum Target SoC (%)"
+      description: "Upper charge ceiling."
+    bin_wh:
+      name: "DP Bin Resolution (Wh)"
+      description: "State discretization step for dynamic programming (default 100 Wh)."
+    max_charge_w:
+      name: "Max Charge Power (W)"
+      description: "Maximum AC charging power."
+    max_discharge_w:
+      name: "Max Discharge Power (W)"
+      description: "Maximum AC discharging power."
+    round_trip_eff_pct:
+      name: "Round-Trip Efficiency (%)"
+      description: "Starting/fallback AC-to-AC round-trip efficiency percentage (default 82.5%). Split symmetrically into sqrt(RTE) for charge and discharge."
+    auto_calc_round_trip_eff:
+      name: "Auto-Calculate Round-Trip Efficiency"
+      description: "Estimate real round-trip efficiency from 14-day Home Assistant battery charged/discharged energy & SoC history (blends smoothly from starting value)."
+    zonnebonus_on_battery_export:
+      name: "Include Zonnebonus on Battery Export"
+      description: "Use the full configured Sell price (including 06:00-22:00 Zonnebonus) for battery exports instead of dividing by 1.5."
+    cycle_cost_per_kwh:
+      name: "Cycle Wear Cost (€/kWh)"
+      description: "Estimated full round-trip battery degradation cost per kWh."
+    prefer_solar_self_consumption:
+      name: "Prefer Solar Self-Consumption"
+      description: "Prioritize storing daytime solar surplus for evening peak shaving."
+    live_solar_min_charge_w:
+      name: "Live Solar Fallback Threshold (W)"
+      description: "Minimum live solar export to trigger unscheduled solar charging."
+    min_margin_now:
+      name: "Minimum Arbitrage Margin Now (€/kWh)"
+      description: "Minimum net profit hurdle for near-term grid arbitrage."
+    min_margin_far:
+      name: "Minimum Arbitrage Margin Far (€/kWh)"
+      description: "Minimum net profit hurdle at 36h+ horizon."
+    min_hold_seconds:
+      name: "Minimum Control Hold (seconds)"
+      description: "Anti-oscillation hold window between power updates."
+    third_party_usage_mode:
+      name: "Third-Party Mode Option Name"
+      description: "Usage mode option substring required for external control."
+
+  ev_charger:
+    name: "EV Charger (Easee)"
+    description: "EV charger parameters, charging targets, and departure synchronization."
+    enabled:
+      name: "Enable EV Smart Charging"
+      description: "Run departure-aware and solar/price EV scheduling."
+    smart_charging_enabled_entity:
+      name: "EV Smart Charging Toggle Entity"
+      description: "Optional HA input_boolean to enable/disable EV smart charging."
+    charger_id:
+      name: "Easee Charger ID"
+      description: "Easee charger serial/ID passed to easee services (e.g. EMVV5SCC)."
+    car_capacity_kwh:
+      name: "EV Battery Capacity (kWh)"
+      description: "Usable EV battery pack size in kWh."
+    charging_efficiency:
+      name: "EV Charging Efficiency"
+      description: "AC-to-DC wall-to-battery efficiency (accounts for awake/thermal loss)."
+    voltage:
+      name: "Grid Phase Voltage (V)"
+      description: "Nominal line-to-neutral voltage (default 230 V)."
+    min_amps:
+      name: "Minimum Charge Current (A)"
+      description: "Minimum per-phase current supported by the car/charger."
+    max_amps:
+      name: "Maximum Charge Current (A)"
+      description: "Maximum per-phase current limit."
+    solar_start_amps:
+      name: "Solar Start Threshold (A)"
+      description: "Minimum 1-phase amps required to start solar excess charging."
+    stop_hysteresis_w:
+      name: "Solar Stop Hysteresis (W/phase)"
+      description: "Buffer below minimum power before stopping solar excess charging."
+    min_session_minutes:
+      name: "Minimum Solar Session Lockout (min)"
+      description: "Minimum run/off time for solar excess charging to prevent relay short-cycling."
+    default_phase_mode:
+      name: "Default Phase Mode"
+      description: "Fallback phase mode (Auto, 1-Phase, 3-Phase) if no helper entity is configured."
+    default_single_phase:
+      name: "Default Single Phase"
+      description: "Fallback single phase (L1, L2, L3) for 1-phase charging."
+    idle_target_soc:
+      name: "Idle Baseline Target SoC (%)"
+      description: "Baseline SoC maintained even when no departure is scheduled."
+    emergency_floor_soc:
+      name: "Emergency Immediate Charge Floor (%)"
+      description: "Immediate peak-ignoring safety boost only triggers below this usable SoC (default 8%; set 0 to disable). Above this floor, pre-departure and low-SoC charging waits for the cheapest overnight/pre-trip hours."
+    moderate_target_soc:
+      name: "Moderate Trough Target SoC (%)"
+      description: "Target SoC during bottom-20% price hours."
+    opportunistic_target_soc:
+      name: "Deep Trough Target SoC (%)"
+      description: "Target SoC during bottom-10% price hours (summer/shoulder)."
+    winter_opportunistic_target_soc:
+      name: "Winter Deep Trough Target SoC (%)"
+      description: "Target SoC during bottom-10% price hours in winter low-solar weeks."
+    reserve_range_km:
+      name: "Trip Reserve Range (km)"
+      description: "Extra safety buffer range added on top of every planned departure distance."
+    urgent_hours:
+      name: "Urgent Departure Window (hours)"
+      description: "If departure is within this window and SoC is short, boost immediately at 16A 3-phase."
+    negative_sell_buffer_w:
+      name: "Negative-Sell Absorb Buffer (W)"
+      description: "Extra charging power above solar surplus during negative-sell hours."
+    sync_ha_departure_helpers:
+      name: "Import Existing HA Departure Helpers"
+      description: "On startup, if no app departures exist yet, import active slots from input_boolean.departure_1..5_active."
+
+  inverter:
+    name: "Solar Inverter (Growatt)"
+    description: "Active power curtailment during negative sell-price hours."
+    enabled:
+      name: "Enable Inverter Curtailment"
+      description: "Automatically curtail export to local demand during negative-sell hours."
+    max_w:
+      name: "Inverter Rated AC Output (W)"
+      description: "Rated inverter output in Watts used to calculate active power percentage."
+    min_curtail_pct:
+      name: "Minimum Curtailment Limit (%)"
+      description: "Minimum allowed active power rate percentage."
