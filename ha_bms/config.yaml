@@ -1,6 +1,6 @@
 name: "Home Energy Manager (HEMS)"
 slug: "ha_bms"
-version: "0.1.0"
+version: "0.1.1"
 description: "Unified Home Energy Management System coordinating home battery (Anker SOLIX), EV charger (Easee), and solar inverter (Growatt) with dynamic pricing, Solcast forecasts, and departure-aware charging."
 arch:
   - amd64

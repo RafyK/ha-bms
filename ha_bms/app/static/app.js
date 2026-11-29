@@ -463,8 +463,10 @@ function bindChartInteractions(box, rows, meta) {
   const dotSell = svg.querySelector("#chart-dot-sell");
   const wrap = box.parentElement;
 
-  let touchStartX = 0;
-  let touchStartY = 0;
+  let downX = 0;
+  let downY = 0;
+  let wasDragged = false;
+  let activeIdx = -1;
 
   function showAtClientX(clientX) {
     const svgRect = svg.getBoundingClientRect();
@@ -474,6 +476,13 @@ function bindChartInteractions(box, rows, meta) {
     const idx = Math.max(0, Math.min(rows.length - 1, Math.floor((svgX - meta.padL) / meta.colW)));
     const r = rows[idx];
     if (!r) return;
+
+    // Clicking the already-selected bar toggles the tooltip off
+    if (idx === activeIdx && !tooltip.classList.contains("hidden")) {
+      hideTooltip();
+      return;
+    }
+    activeIdx = idx;
 
     const x0 = meta.padL + idx * meta.colW;
     const cx = x0 + meta.colW / 2;
@@ -493,45 +502,44 @@ function bindChartInteractions(box, rows, meta) {
     dotBuy.style.display = "block";
 
     const battText = r.batt_w > 0
-      ? `<span class="text-emerald">+${r.batt_w} W (${r.batt_mode})</span>`
+      ? `<span class="text-emerald">+${r.batt_w}W</span>`
       : r.batt_w < 0
-      ? `<span class="text-rose">${r.batt_w} W</span>`
-      : `<span class="muted">0 W</span>`;
+      ? `<span class="text-rose">${r.batt_w}W</span>`
+      : `<span class="muted">0W</span>`;
 
     const evText = r.car_away
-      ? `<span class="text-amber">Away: ${escapeHtml(r.car_away_label)}</span>`
+      ? `<span class="text-amber">Away</span>`
       : r.car_w > 0
-      ? `<span class="text-violet">+${r.car_w} W${r.car_is_trend_plan ? " (EUPP)" : ""}</span>`
-      : `<span class="muted">0 W</span>`;
+      ? `<span class="text-violet">+${r.car_w}W</span>`
+      : `<span class="muted">0W</span>`;
 
     tooltip.innerHTML = `
       <div class="tt-head">
         <span class="tt-time">${escapeHtml(formatHourRange(r))}${r.is_confirmed_da === false ? " · EUPP" : ""}</span>
-        <span class="pill ${bracketPillClass(r.bracket)}">${escapeHtml(r.bracket.replace("_", " "))}</span>
       </div>
       <div class="tt-grid">
         <span class="tt-label">Buy</span><span class="tt-val text-sky">${fmtEur(r.buy_price)}</span>
         <span class="tt-label">Sell</span><span class="tt-val" style="color:#2dd4bf">${fmtEur(r.sell_price)}</span>
-        <span class="tt-label">Solar</span><span class="tt-val text-amber">${r.solar_w} W</span>
-        <span class="tt-label">Battery</span><span class="tt-val">${battText}</span>
-        ${r.batt_soc_pct != null ? `<span class="tt-label">Batt SoC</span><span class="tt-val">${r.batt_soc_pct}%</span>` : ""}
+        <span class="tt-label">Solar</span><span class="tt-val text-amber">${r.solar_w}W</span>
+        <span class="tt-label">Batt</span><span class="tt-val">${battText}${r.batt_soc_pct != null ? ` (${r.batt_soc_pct}%)` : ""}</span>
         <span class="tt-label">EV</span><span class="tt-val">${evText}</span>
       </div>`;
     tooltip.classList.remove("hidden");
 
     // Position tooltip inside .chart-wrap without clipping off screen edges
     const wrapRect = wrap.getBoundingClientRect();
-    const ttW = tooltip.offsetWidth || 210;
+    const ttW = tooltip.offsetWidth || 165;
     const relX = clientX - wrapRect.left;
-    let left = relX + 14;
-    if (left + ttW > wrapRect.width - 8) {
-      left = relX - ttW - 14;
+    let left = relX + 12;
+    if (left + ttW > wrapRect.width - 6) {
+      left = relX - ttW - 12;
     }
-    left = Math.max(8, Math.min(wrapRect.width - ttW - 8, left));
+    left = Math.max(6, Math.min(wrapRect.width - ttW - 6, left));
     tooltip.style.left = `${left}px`;
   }
 
   function hideTooltip() {
+    activeIdx = -1;
     colHl.style.display = "none";
     crosshair.style.display = "none";
     dotBuy.style.display = "none";
@@ -539,30 +547,34 @@ function bindChartInteractions(box, rows, meta) {
     tooltip.classList.add("hidden");
   }
 
-  svg.addEventListener("mousemove", (e) => showAtClientX(e.clientX));
-  svg.addEventListener("mouseleave", hideTooltip);
-  svg.addEventListener("click", (e) => showAtClientX(e.clientX));
+  svg.addEventListener("pointerdown", (e) => {
+    downX = e.clientX;
+    downY = e.clientY;
+    wasDragged = false;
+  });
 
-  svg.addEventListener("touchstart", (e) => {
-    if (!e.touches.length) return;
-    touchStartX = e.touches[0].clientX;
-    touchStartY = e.touches[0].clientY;
-    showAtClientX(e.touches[0].clientX);
-  }, { passive: true });
-
-  svg.addEventListener("touchmove", (e) => {
-    if (!e.touches.length) return;
-    const dx = Math.abs(e.touches[0].clientX - touchStartX);
-    const dy = Math.abs(e.touches[0].clientY - touchStartY);
-    if (dx > dy) {
-      showAtClientX(e.touches[0].clientX);
+  svg.addEventListener("pointermove", (e) => {
+    if (e.buttons > 0 || e.pointerType === "touch") {
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) > 8) {
+        wasDragged = true;
+      }
     }
-  }, { passive: true });
+  });
 
-  // Tap outside chart dismisses active tooltip on phone
+  svg.addEventListener("click", (e) => {
+    if (wasDragged) {
+      wasDragged = false;
+      return;
+    }
+    showAtClientX(e.clientX);
+  });
+
+  box.addEventListener("scroll", hideTooltip, { passive: true });
+
+  // Click/tap outside chart dismisses active tooltip
   if (!window._hemsTooltipDocBound) {
     window._hemsTooltipDocBound = true;
-    document.addEventListener("touchstart", (e) => {
+    document.addEventListener("click", (e) => {
       const wrapEl = document.querySelector(".chart-wrap");
       const ttEl = $("chart-tooltip");
       if (wrapEl && ttEl && !wrapEl.contains(e.target)) {
@@ -574,7 +586,7 @@ function bindChartInteractions(box, rows, meta) {
           });
         }
       }
-    }, { passive: true });
+    });
   }
 }
 

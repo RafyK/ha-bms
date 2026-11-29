@@ -8,6 +8,7 @@ WORKDIR /opt/hems
 COPY requirements.txt /opt/hems/
 RUN pip install --no-cache-dir -r /opt/hems/requirements.txt
 
+COPY config.yaml /opt/hems/config.yaml
 COPY app /opt/hems/app
 COPY run.sh /run.sh
 RUN sed -i 's/\r$//' /run.sh && chmod a+x /run.sh

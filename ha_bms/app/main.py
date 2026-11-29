@@ -13,6 +13,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from . import __version__
 from .config import AppConfig
 from .orchestrator import HEMSOrchestrator
 
@@ -66,7 +67,7 @@ async def lifespan(_app: FastAPI):
             pass
 
 
-app = FastAPI(title="Home Energy Manager (HEMS)", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="Home Energy Manager (HEMS)", version=__version__, lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
